@@ -42,15 +42,19 @@ spec:
             - name: data
               mountPath: /mnt/data
           readinessProbe:
-            tcpSocket:
-              port: 3900
+            httpGet:
+              path: /health
+              port: 3903
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 3
           livenessProbe:
-            tcpSocket:
-              port: 3901
+            httpGet:
+              path: /health
+              port: 3903
             initialDelaySeconds: 15
             periodSeconds: 20
+            timeoutSeconds: 3
           resources:
             requests:
               cpu: 100m
