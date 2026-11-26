@@ -14,7 +14,7 @@ spec:
         app: garage
     spec:
       containers:
-        - image: dxflrs/garage:v2.3.0
+        - image: dxflrs/garage:v2.6.0
           imagePullPolicy: IfNotPresent
           name: garage
           command:
