@@ -28,6 +28,26 @@ spec:
               volumeMounts:
                 - name: backup
                   mountPath: /backup
+            - name: encrypt
+              image: alpine:latest
+              env:
+                - name: AGE_RECIPIENT
+                  valueFrom:
+                    configMapKeyRef:
+                      name: age-recipient
+                      key: recipient
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+              command:
+                - sh
+                - -c
+                - |
+                  set -e
+                  apk add --no-cache age
+                  f=$(ls /backup/outline-*.zip)
+                  age -r "$AGE_RECIPIENT" -o "$f.age" "$f"
+                  rm "$f"
 
           containers:
             - name: upload
@@ -36,8 +56,8 @@ spec:
                 - sh
                 - -c
                 - |
-                  rclone copy /backup gdrive:Backups/Outline --include "outline-*.zip" &&
-                  rm /backup/outline-*.zip
+                  rclone copy /backup gdrive:Backups/Outline --include "outline-*.zip.age" &&
+                  rm /backup/outline-*.zip.age
               envFrom:
                 - secretRef:
                     name: outline-backup-secrets

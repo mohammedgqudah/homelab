@@ -41,6 +41,26 @@ spec:
                 - |
                   TIMESTAMP=$(date +%Y%m%d-%H%M%S)
                   pg_dumpall --no-password | gzip > /backup/pg-dumpall-${TIMESTAMP}.sql.gz
+            - name: encrypt
+              image: alpine:latest
+              env:
+                - name: AGE_RECIPIENT
+                  valueFrom:
+                    configMapKeyRef:
+                      name: age-recipient
+                      key: recipient
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+              command:
+                - sh
+                - -c
+                - |
+                  set -e
+                  apk add --no-cache age
+                  f=$(ls /backup/pg-dumpall-*.sql.gz)
+                  age -r "$AGE_RECIPIENT" -o "$f.age" "$f"
+                  rm "$f"
 
           containers:
             - name: upload
@@ -52,8 +72,8 @@ spec:
                 - sh
                 - -c
                 - |
-                  rclone copy /backup gdrive:Backups/Postgres --include "pg-dumpall-*.sql.gz" &&
-                  rm /backup/pg-dumpall-*.sql.gz
+                  rclone copy /backup gdrive:Backups/Postgres --include "pg-dumpall-*.sql.gz.age" &&
+                  rm /backup/pg-dumpall-*.sql.gz.age
               volumeMounts:
                 - name: backup
                   mountPath: /backup

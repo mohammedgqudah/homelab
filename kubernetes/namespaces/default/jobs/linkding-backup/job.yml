@@ -38,6 +38,26 @@ spec:
                 - |
                   TIMESTAMP=$(date +%Y%m%d-%H%M%S)
                   tar -czf /backup/linkding-${TIMESTAMP}.tar.gz -C /linkding-data .
+            - name: encrypt
+              image: alpine:latest
+              env:
+                - name: AGE_RECIPIENT
+                  valueFrom:
+                    configMapKeyRef:
+                      name: age-recipient
+                      key: recipient
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+              command:
+                - sh
+                - -c
+                - |
+                  set -e
+                  apk add --no-cache age
+                  f=$(ls /backup/linkding-*.tar.gz)
+                  age -r "$AGE_RECIPIENT" -o "$f.age" "$f"
+                  rm "$f"
 
           containers:
             - name: upload
@@ -49,8 +69,8 @@ spec:
                 - sh
                 - -c
                 - |
-                  rclone copy /backup gdrive:Backups/Linkding --include "linkding-*.tar.gz" &&
-                  rm /backup/linkding-*.tar.gz
+                  rclone copy /backup gdrive:Backups/Linkding --include "linkding-*.tar.gz.age" &&
+                  rm /backup/linkding-*.tar.gz.age
               volumeMounts:
                 - name: backup
                   mountPath: /backup
