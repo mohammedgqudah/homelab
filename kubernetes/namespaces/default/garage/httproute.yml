@@ -13,18 +13,3 @@ spec:
     - backendRefs:
         - name: garage
           port: 3900
----
-apiVersion: gateway.networking.k8s.io/v1
-kind: HTTPRoute
-metadata:
-  name: garage-admin
-spec:
-  parentRefs:
-    - name: public
-      namespace: gateway
-  hostnames:
-    - garage.hyperserver.dev
-  rules:
-    - backendRefs:
-        - name: garage
-          port: 3903
