@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: excaliself
+spec:
+  selector:
+    matchLabels:
+      app: excaliself
+  template:
+    metadata:
+      labels:
+        app: excaliself
+    spec:
+      containers:
+        - image: ghcr.io/maciekzygmunt/excaliself:latest
+          imagePullPolicy: IfNotPresent
+          name: excaliself
+          envFrom:
+            - configMapRef:
+                name: excaliself-config
+            - secretRef:
+                name: excaliself-secret
+          ports:
+            - containerPort: 3000
+              name: excaliself
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: excaliself
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: excaliself
